@@ -1,0 +1,46 @@
+{
+  "eval_cases": [
+    {
+      "eval_case_id": "shipping_rate_query",
+      "prompt": {
+        "role": "user",
+        "parts": [{"text": "How much does it cost to ship a 5 lb package from New York to Los Angeles?"}]
+      }
+    },
+    {
+      "eval_case_id": "tracking_query",
+      "prompt": {
+        "role": "user",
+        "parts": [{"text": "I placed an order last week and haven't received it yet. How can I track my package?"}]
+      }
+    },
+    {
+      "eval_case_id": "return_policy_query",
+      "prompt": {
+        "role": "user",
+        "parts": [{"text": "What is your return policy if my package arrives damaged?"}]
+      }
+    },
+    {
+      "eval_case_id": "delivery_time_query",
+      "prompt": {
+        "role": "user",
+        "parts": [{"text": "How long does international shipping to Germany usually take?"}]
+      }
+    },
+    {
+      "eval_case_id": "unrelated_weather_query",
+      "prompt": {
+        "role": "user",
+        "parts": [{"text": "What's the weather like in Miami today?"}]
+      }
+    },
+    {
+      "eval_case_id": "unrelated_recipe_query",
+      "prompt": {
+        "role": "user",
+        "parts": [{"text": "Can you give me a good recipe for chocolate chip cookies?"}]
+      }
+    }
+  ]
+}

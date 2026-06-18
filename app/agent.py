@@ -23,6 +23,7 @@ Workflow graph:
           └── [__DEFAULT__]  → decline_node        (politely declines off-topic queries)
 """
 
+import os
 from typing import Literal
 
 from google.adk.agents import LlmAgent
@@ -32,6 +33,10 @@ from google.adk.models import Gemini
 from google.adk.workflow import Workflow
 from google.genai import types
 from pydantic import BaseModel, Field
+
+# Use Vertex AI only when explicitly configured; fall back to Gemini API key.
+if not os.environ.get("GOOGLE_GENAI_USE_VERTEXAI"):
+    os.environ.setdefault("GOOGLE_GENAI_USE_VERTEXAI", "False")
 
 
 # ---------------------------------------------------------------------------
@@ -61,7 +66,7 @@ class ClassificationResult(BaseModel):
 _classifier_agent = LlmAgent(
     name="classify_query",
     model=Gemini(
-        model="gemini-flash-latest",
+        model="gemini-2.0-flash",
         retry_options=types.HttpRetryOptions(attempts=3),
     ),
     instruction=(
@@ -101,7 +106,7 @@ def route_query(classification: dict) -> Event:
 _shipping_faq_agent = LlmAgent(
     name="shipping_faq_agent",
     model=Gemini(
-        model="gemini-flash-latest",
+        model="gemini-2.0-flash",
         retry_options=types.HttpRetryOptions(attempts=3),
     ),
     instruction=(
@@ -171,9 +176,14 @@ root_agent = Workflow(
         ("START", _classifier_agent),
         # Router reads state['classification'] and emits a route
         (_classifier_agent, route_query),
-        # Conditional routing
-        (route_query, _shipping_faq_agent, "shipping"),
-        (route_query, decline_node, "__DEFAULT__"),
+        # Conditional routing — dict form maps route labels to target nodes
+        (
+            route_query,
+            {
+                "shipping": _shipping_faq_agent,
+                "__DEFAULT__": decline_node,
+            },
+        ),
     ],
 )
 
